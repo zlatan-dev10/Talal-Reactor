@@ -1,0 +1,2 @@
+Word frequency lists derived from FrequencyWords by Hermit Dave (https://github.com/hermitdave/FrequencyWords),
+built from OpenSubtitles 2018. Licensed CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ — these derived files are shared under the same licence.

@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:05,500
+Hola, ¿cómo estás hoy?
+
+2
+00:00:06,000 --> 00:00:11,000
+Estoy muy bien, gracias. ¿Y tú?
+
+3
+00:00:11,500 --> 00:00:16,500
+Bien, quiero aprender español.
+
+4
+00:00:17,000 --> 00:00:22,000
+Me gusta mucho leer libros.
+
+5
+00:00:22,500 --> 00:00:27,500
+Vamos a la playa mañana.
+
+6
+00:00:28,000 --> 00:00:33,000
+Necesito comprar pan y agua.
+
+7
+00:00:33,500 --> 00:00:38,000
+El gato duerme en la casa.
+
+8
+00:00:38,500 --> 00:00:43,500
+Ella trabaja todos los días.
+
+9
+00:00:44,000 --> 00:00:49,000
+Nosotros comemos juntos hoy.
+
+10
+00:00:49,500 --> 00:00:54,500
+¿Dónde está la estación de tren?
+
+11
+00:00:55,000 --> 00:01:00,000
+El tiempo es muy bonito hoy.
+
+12
+00:01:00,500 --> 00:01:06,000
+Gracias por tu ayuda, amigo.

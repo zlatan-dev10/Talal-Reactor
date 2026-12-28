@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Talal Reactor — local test harness</title>
+    <style>
+      :root {
+        --bg: #0b0e1a;
+        --surface: #141930;
+        --surface-2: #1c2340;
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #f2f4fa;
+        --muted: #9aa4bd;
+        --accent: #6366f1;
+        --accent-2: #0ea5e9;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: radial-gradient(1000px 500px at 80% -10%, rgba(99, 102, 241, 0.18), transparent), var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", Roboto, -apple-system, Helvetica, Arial, sans-serif;
+        min-height: 100vh;
+      }
+      header { padding: 22px 30px; border-bottom: 1px solid var(--border); }
+      h1 { margin: 0; font-size: 20px; }
+      header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+      .wrap { max-width: 900px; margin: 0 auto; padding: 24px; }
+      .stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #05070f;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .stage video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      button {
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        border-radius: 9px;
+        padding: 8px 14px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: none; font-weight: 600; }
+      progress { flex: 1; height: 8px; }
+      .time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; min-width: 92px; }
+      .card {
+        margin-top: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #cbd5e1;
+      }
+      .card h2 { margin: 0 0 8px; font-size: 14px; color: var(--text); }
+      .card code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+      .row { display: flex; gap: 14px; flex-wrap: wrap; }
+      .row label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+      ul { margin: 6px 0; padding-left: 18px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Talal Reactor — local test harness</h1>
+      <p>A self-contained HTML5 video + subtitle page. No account, no network, no paid service needed.</p>
+    </header>
+
+    <div class="wrap">
+      <div class="stage">
+        <canvas id="scene" width="1280" height="720"></canvas>
+        <video id="player" playsinline></video>
+      </div>
+
+      <div class="bar">
+        <button id="play" class="primary">Play</button>
+        <button id="back">&minus;5s</button>
+        <button id="fwd">+5s</button>
+        <progress id="progress" value="0" max="100"></progress>
+        <span class="time" id="time">0:00 / 1:06</span>
+        <button id="useVtt">Subs: VTT</button>
+        <button id="useSrt">Subs: SRT</button>
+      </div>
+
+      <div class="card">
+        <h2>Load your own media</h2>
+        <div class="row">
+          <label>Video / audio file<input type="file" id="mediaFile" accept="video/*,audio/*" /></label>
+          <label>Target subtitles (.vtt/.srt)<input type="file" id="subTarget" accept=".vtt,.srt,text/vtt" /></label>
+          <label>Native subtitles (.vtt/.srt)<input type="file" id="subNative" accept=".vtt,.srt,text/vtt" /></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>How to use this page with the extension</h2>
+        <p>
+          The shipped Talal Reactor extension activates on <code>YouTube</code> only. This page is an optional developer
+          harness: to test the overlay here, add <code>http://localhost:*/*</code> (or <code>file:///*</code>) to the
+          <code>content_scripts.matches</code> array in <code>extension/manifest.json</code>, reload the extension, then
+          open this file through a local server (e.g. <code>python -m http.server</code>) or directly.
+        </p>
+        <p>The bundled sample captions are the same lesson used by the companion website, so saved words stay consistent.</p>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var video = document.getElementById("player");
+        var canvas = document.getElementById("scene");
+        var ctx = canvas.getContext("2d");
+        var prog = document.getElementById("progress");
+        var timeEl = document.getElementById("time");
+        var playBtn = document.getElementById("play");
+
+        var DURATION = 66; // seconds (matches the sample subtitles)
+        var vtime = 0;
+        var playing = false;
+        var raf = null;
+        var last = 0;
+        var tracks = { es: null, en: null };
+
+        /* ----- virtual timeline: makes a real <video> without a media file ----- */
+        Object.defineProperty(video, "duration", { get: function () { return DURATION; } });
+        Object.defineProperty(video, "currentTime", {
+          get: function () { return vtime; },
+          set: function (v) { vtime = Math.max(0, Math.min(DURATION, Number(v) || 0)); video.dispatchEvent(new Event("timeupdate")); draw(); updateBar(); }
+        });
+        Object.defineProperty(video, "paused", { get: function () { return !playing; } });
+        video.play = function () { if (playing) return Promise.resolve(); playing = true; last = performance.now(); video.dispatchEvent(new Event("play")); loop(); syncBtn(); return Promise.resolve(); };
+        video.pause = function () { playing = false; if (raf) cancelAnimationFrame(raf); video.dispatchEvent(new Event("pause")); syncBtn(); };
+        video.load = function () {};
+
+        // two caption tracks so the extension can show dual subtitles
+        tracks.es = video.addTextTrack("subtitles", "Spanish", "es");
+        tracks.en = video.addTextTrack("subtitles", "English", "en");
+        tracks.es.mode = "hidden";
+        tracks.en.mode = "hidden";
+
+        function addCues(track, cues) {
+          while (track.cues && track.cues.length) track.removeCue(track.cues[0]);
+          cues.forEach(function (c) {
+            try { track.addCue(new VTTCue(c.start, c.end, c.text)); } catch (e) { /* older engines */ }
+          });
+        }
+
+        function parseWebVTT(text) {
+          var out = [];
+          text.replace(/\r/g, "").replace(/^WEBVTT[^\n]*\n/, "").split(/\n{2,}/).forEach(function (block) {
+            var lines = block.split("\n").filter(function (l) { return l.trim() && !/^NOTE\b/.test(l); });
+            var ti = -1;
+            for (var i = 0; i < lines.length; i++) if (lines[i].indexOf("-->") !== -1) { ti = i; break; }
+            if (ti === -1) return;
+            var parts = lines[ti].split("-->");
+            out.push({ start: toSec(parts[0]), end: toSec(String(parts[1]).trim().split(/\s+/)[0]), text: lines.slice(ti + 1).join("\n").trim() });
+          });
+          return out;
+        }
+        function parseSRT(text) {
+          var out = [];
+          text.replace(/\r/g, "").split(/\n{2,}/).forEach(function (block) {
+            var lines = block.split("\n").filter(function (l) { return l.trim(); });
+            if (!lines.length) return;
+            var ti = /^\d+$/.test(lines[0].trim()) ? 1 : 0;
+            if (!lines[ti] || lines[ti].indexOf("-->") === -1) return;
+            var parts = lines[ti].split("-->");
+            out.push({ start: toSec(parts[0]), end: toSec(String(parts[1]).trim().split(/\s+/)[0]), text: lines.slice(ti + 1).join("\n").trim() });
+          });
+          return out;
+        }
+        function toSec(t) {
+          var m = String(t).trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+          return m ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000 : 0;
+        }
+
+        function loadSubs(kind, srcLang, natLang) {
+          var ex = kind === "srt" ? parseSRT : parseWebVTT;
+          var ext = kind === "srt" ? "srt" : "vtt";
+          Promise.all([fetch("./samples/lesson." + srcLang + "." + ext).then(function (r) { return r.text(); }), fetch("./samples/lesson." + natLang + "." + ext).then(function (r) { return r.text(); })])
+            .then(function (res) {
+              addCues(tracks.es, ex(res[0]));
+              addCues(tracks.en, ex(res[1]));
+            })
+            .catch(function () { /* samples unavailable when opened without a server */ });
+        }
+
+        /* ----- rendering ----- */
+        function loop() {
+          var now = performance.now();
+          var rate = video.playbackRate || 1;
+          vtime += ((now - last) / 1000) * rate;
+          last = now;
+          if (vtime >= DURATION) { vtime = DURATION; video.pause(); }
+          video.dispatchEvent(new Event("timeupdate"));
+          draw();
+          updateBar();
+          if (playing) raf = requestAnimationFrame(loop);
+        }
+
+        function currentLine() {
+          var best = "";
+          try {
+            if (tracks.es && tracks.es.cues) {
+              for (var i = 0; i < tracks.es.cues.length; i++) {
+                var c = tracks.es.cues[i];
+                if (vtime >= c.startTime && vtime < c.endTime) { best = c.text; break; }
+              }
+            }
+          } catch (e) { /* ignore */ }
+          return best;
+        }
+
+        function draw() {
+          var w = canvas.width;
+          var h = canvas.height;
+          var t = vtime;
+          var g = ctx.createLinearGradient(0, 0, 0, h);
+          var day = Math.min(1, t / DURATION);
+          g.addColorStop(0, "rgb(" + Math.round(20 + day * 60) + "," + Math.round(30 + day * 60) + "," + Math.round(70 + day * 80) + ")");
+          g.addColorStop(1, "#05070f");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          // sun
+          ctx.beginPath();
+          ctx.arc(w * 0.8, h * (0.68 - day * 0.35), 60, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 209, 102, 0.9)";
+          ctx.fill();
+
+          // moving hills with progress
+          ctx.fillStyle = "rgba(99, 102, 241, 0.35)";
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (var x = 0; x <= w; x += 40) {
+            var y = h * 0.55 + Math.sin((x + t * 120) / 220) * 40;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+
+          // caption preview on the "video"
+          var line = currentLine();
+          if (line) {
+            ctx.font = "600 40px 'Segoe UI', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(0,0,0,0.55)";
+            var tw = ctx.measureText(line).width;
+            ctx.fillRect(w / 2 - tw / 2 - 20, h - 150, tw + 40, 64);
+            ctx.fillStyle = "#f2f4fa";
+            ctx.fillText(line, w / 2, h - 105);
+          }
+        }
+
+        function updateBar() {
+          prog.value = (vtime / DURATION) * 100;
+          timeEl.textContent = m(vtime) + " / " + m(DURATION);
+        }
+        function m(s) { var mm = Math.floor(s / 60); var ss = Math.floor(s % 60); return mm + ":" + (ss < 10 ? "0" : "") + ss; }
+        function syncBtn() { playBtn.textContent = playing ? "Pause" : "Play"; }
+
+        /* ----- controls ----- */
+        playBtn.addEventListener("click", function () { playing ? video.pause() : video.play(); });
+        document.getElementById("back").addEventListener("click", function () { vtime = Math.max(0, vtime - 5); draw(); updateBar(); });
+        document.getElementById("fwd").addEventListener("click", function () { vtime = Math.min(DURATION, vtime + 5); draw(); updateBar(); });
+        prog.addEventListener("click", function (e) {
+          var r = prog.getBoundingClientRect();
+          vtime = ((e.clientX - r.left) / r.width) * DURATION;
+          draw();
+          updateBar();
+        });
+        document.getElementById("useVtt").addEventListener("click", function () { loadSubs("vtt", "es", "en"); });
+        document.getElementById("useSrt").addEventListener("click", function () { loadSubs("srt", "es", "en"); });
+
+        /* ----- load your own files ----- */
+        document.getElementById("mediaFile").addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          Object.defineProperty(video, "currentTime", { value: 0, writable: true, configurable: true });
+          video.src = URL.createObjectURL(f);
+          video.muted = false;
+          video.play().catch(function () {});
+        });
+        function wireSubs(inputId, track) {
+          document.getElementById(inputId).addEventListener("change", function (e) {
+            var f = e.target.files && e.target.files[0];
+            if (!f) return;
+            f.text().then(function (txt) {
+              addCues(track, /^WEBVTT/.test(txt.trim()) || txt.indexOf(",") === -1 ? parseWebVTT(txt) : parseSRT(txt));
+            });
+          });
+        }
+        wireSubs("subTarget", tracks.es);
+        wireSubs("subNative", tracks.en);
+
+        loadSubs("vtt", "es", "en");
+        draw();
+        updateBar();
+        syncBtn();
+      })();
+    </script>
+  </body>
+</html>

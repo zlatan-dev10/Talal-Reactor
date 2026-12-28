@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Talal Reactor">
+  <defs>
+    <linearGradient id="tlrOrbit" x1="20" y1="22" x2="110" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22d3ee" />
+      <stop offset="0.5" stop-color="#3b82f6" />
+      <stop offset="1" stop-color="#a855f7" />
+    </linearGradient>
+    <radialGradient id="tlrInner" cx="0.42" cy="0.34" r="0.8">
+      <stop offset="0" stop-color="#1b2a6b" />
+      <stop offset="0.6" stop-color="#0b1030" />
+      <stop offset="1" stop-color="#060a1e" />
+    </radialGradient>
+    <radialGradient id="tlrHalo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.35" stop-color="#60a5fa" stop-opacity="0.5" />
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="tlrText" x1="42" y1="48" x2="86" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a5f3fc" />
+      <stop offset="0.5" stop-color="#60a5fa" />
+      <stop offset="1" stop-color="#e9d5ff" />
+    </linearGradient>
+  </defs>
+
+  <!-- outer glow -->
+  <circle cx="64" cy="58" r="58" fill="url(#tlrHalo)" />
+
+  <!-- glass core -->
+  <circle cx="64" cy="58" r="42.5" fill="url(#tlrInner)" />
+
+  <!-- speech-bubble tail -->
+  <path d="M23 84 L29 120 L59 97 Z" fill="url(#tlrOrbit)" />
+
+  <!-- rim -->
+  <circle cx="64" cy="58" r="45" fill="none" stroke="url(#tlrOrbit)" stroke-width="5" />
+
+  <!-- orbit glow -->
+  <g fill="none" stroke="url(#tlrOrbit)" stroke-width="16" stroke-linecap="round" opacity="0.18">
+    <ellipse cx="64" cy="58" rx="19" ry="44" />
+    <ellipse cx="64" cy="58" rx="19" ry="44" transform="rotate(60 64 58)" />
+    <ellipse cx="64" cy="58" rx="19" ry="44" transform="rotate(120 64 58)" />
+  </g>
+
+  <!-- orbits -->
+  <g fill="none" stroke="url(#tlrOrbit)" stroke-width="7" stroke-linecap="round">
+    <ellipse cx="64" cy="58" rx="19" ry="44" />
+    <ellipse cx="64" cy="58" rx="19" ry="44" transform="rotate(60 64 58)" />
+    <ellipse cx="64" cy="58" rx="19" ry="44" transform="rotate(120 64 58)" />
+  </g>
+
+  <!-- electrons -->
+  <circle cx="101" cy="36" r="3.6" fill="url(#tlrOrbit)" />
+  <circle cx="26" cy="38" r="3.4" fill="url(#tlrOrbit)" />
+  <circle cx="26" cy="80" r="3.2" fill="url(#tlrOrbit)" />
+  <circle cx="99" cy="79" r="3" fill="url(#tlrOrbit)" />
+
+  <!-- sparks -->
+  <g fill="#cbeaff" opacity="0.92">
+    <path d="M40 25 L42.4 31.6 L49 34 L42.4 36.4 L40 43 L37.6 36.4 L31 34 L37.6 31.6 Z" />
+    <path d="M87 27 L88.6 31.4 L93 33 L88.6 34.6 L87 39 L85.4 34.6 L81 33 L85.4 31.4 Z" opacity="0.8" />
+  </g>
+
+  <!-- TR monogram -->
+  <g fill="none" stroke="url(#tlrText)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 48 H60" />
+    <path d="M51 48 V72" />
+    <path d="M68 72 V48 H80 V60 H68" />
+    <path d="M78 60 L86 72" />
+  </g>
+</svg>

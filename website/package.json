@@ -1,0 +1,27 @@
+{
+  "name": "talal-reactor-website",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Talal Reactor local companion website - local-first language learning dashboard. No login, no account, 100% local.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "build:words": "node scripts/build-wordlists.mjs",
+    "preview": "vite preview",
+    "start": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.2",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.13",
+    "vite": "^5.4.8"
+  }
+}

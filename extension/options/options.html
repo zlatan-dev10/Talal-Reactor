@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Talal Reactor — Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <header class="op-top">
+      <div class="op-top-inner">
+        <div class="op-brand">
+          <img src="../icons/icon128.png" alt="" width="44" height="44" />
+          <div>
+            <h1>Talal Reactor</h1>
+            <p>Local study data. Online dictionary lookups are optional.</p>
+          </div>
+        </div>
+        <span class="op-badge">Local data</span>
+      </div>
+    </header>
+
+    <main class="op-main">
+      <section id="freshRestoreBanner" class="op-alert op-alert-info" hidden>
+        <p><strong>Returning learner?</strong> Restore your words, settings, and language pair from a backup file before picking languages.</p>
+        <div class="op-alert-actions">
+          <button id="freshRestoreBtn" class="op-btn op-primary" type="button">Restore from backup</button>
+        </div>
+      </section>
+
+      <section class="op-card">
+        <h2>Language pair</h2>
+        <div class="op-grid">
+          <label>Target language (the one you're learning)
+            <select id="targetLang"></select>
+          </label>
+          <label>Native language (translations)
+            <select id="nativeLang"></select>
+          </label>
+        </div>
+      </section>
+
+      <section class="op-card">
+        <h2>Subtitles & display</h2>
+        <div class="op-grid">
+          <label>Target subtitle font size <input type="number" id="targetFontSize" min="12" max="48" /></label>
+          <label>Native subtitle font size <input type="number" id="nativeFontSize" min="10" max="40" /></label>
+          <label class="op-check"><input type="checkbox" id="showTarget" /> Show target subtitles</label>
+          <label class="op-check"><input type="checkbox" id="showNative" /> Show native subtitles</label>
+          <label class="op-check"><input type="checkbox" id="blurNative" /> Blur native line until hover/reveal</label>
+          <label class="op-check"><input type="checkbox" id="blurTarget" /> Blur target line until hover/reveal</label>
+          <label class="op-check"><input type="checkbox" id="showControls" /> Show on-screen control bar</label>
+          <label class="op-check"><input type="checkbox" id="highlightSavedWords" /> Highlight saved vocabulary</label>
+        </div>
+      </section>
+
+      <section class="op-card">
+        <h2>Playback</h2>
+        <div class="op-grid">
+          <label>Default playback speed
+            <select id="playbackRate">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1">1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section id="privacyChoice" class="op-card" hidden>
+        <h2>Allow online dictionary sources</h2>
+        <p>Online lookup is on by default. It automatically tries Wiktionary, Free Dictionary API, FreeDictionaryAPI, Datamuse (English), Jisho (Japanese), bundled offline dictionaries, and MyMemory / Lingva for native-language translation. The selected word and (when needed) its definition may be sent to these services. When online subtitle translation is enabled, subtitle line text is sent to Google Translate (through its unofficial endpoint), Lingva, or MyMemory. Grant access to use online sources; choose Offline in the Dictionary setting to keep look-ups on this device.</p>
+        <div class="op-row">
+          <button id="useWiktionary" type="button" class="op-btn op-primary">Enable online lookup &amp; translation</button>
+          <button id="keepOffline" type="button" class="op-btn">Keep offline</button>
+        </div>
+      </section>
+
+      <section class="op-card">
+        <h2>Dictionary</h2>
+        <p class="op-help">
+          When a word is not found in one source, Talal Reactor automatically switches to the next available source:
+          Wiktionary, Free Dictionary API (English), FreeDictionaryAPI, Datamuse (English), Jisho (Japanese), multiple bundled offline dictionaries (core, extended glossary, and reverse lookup), and MyMemory / Lingva translation into your selected native language.
+          Choose Offline to keep dictionary lookups strictly local across the bundled offline layers.
+        </p>
+        <div class="op-grid op-grid-3">
+          <label>Dictionary provider
+            <select id="dictionaryProvider">
+              <option value="wiktionary">Auto (multi-source online + offline)</option>
+              <option value="offline">Offline (multi-source local)</option>
+              <option value="custom">Custom endpoint (with fallback)</option>
+            </select>
+          </label>
+          <label>Dictionary endpoint <input type="text" id="dictionaryEndpoint" placeholder="http://localhost:8000/lookup" /></label>
+          <label>Request timeout (ms) <input type="number" id="requestTimeoutMs" min="500" max="30000" step="500" /></label>
+        </div>
+      </section>
+
+      <section class="op-card">
+        <h2>Where it runs</h2>
+        <p class="op-hint">Talal Reactor is deliberately scoped to YouTube only, so the subtitle tools stay focused and never touch other sites.</p>
+        <div class="op-grid">
+          <label class="op-check"><input type="checkbox" id="extensionEnabled" /> Enable Talal Reactor</label>
+          <label class="op-check"><input type="checkbox" id="siteYoutube" /> Enable on YouTube</label>
+        </div>
+      </section>
+
+      <section id="autoBackup" class="op-card">
+        <h2>Auto-backup to file</h2>
+        <p class="op-hint">
+          Automatically saves all saved words, study words, reviews, lessons, saved books, reading progress, settings, and choices a few seconds after every change — including words saved on YouTube while the website is closed.
+        </p>
+        <div class="op-callout">
+          <strong>Before choosing a location:</strong> Don’t save inside the extension or project folder. Anyone you give that folder to would get your data. When Chrome asks for permission, choose <strong>“Allow on every visit”</strong> so auto-backup keeps working after you restart.
+        </div>
+
+        <div id="backupAlert" class="op-alert" hidden>
+          <p id="backupAlertText"></p>
+          <div class="op-alert-actions">
+            <button id="reconnectBackupBtn" class="op-btn op-primary" type="button">Reconnect file</button>
+            <button id="resolveDropOverwriteBtn" class="op-btn op-danger" type="button" hidden>Download previous &amp; overwrite</button>
+            <button id="resolveDropRestoreBtn" class="op-btn" type="button" hidden>Restore from file</button>
+          </div>
+        </div>
+
+        <div id="backupExistingPrompt" class="op-alert op-alert-info" hidden>
+          <p id="backupExistingText"></p>
+          <div class="op-alert-actions">
+            <button id="existingRestoreBtn" class="op-btn op-primary" type="button">Restore from file</button>
+            <button id="existingReplaceBtn" class="op-btn op-danger" type="button">Replace file</button>
+            <button id="existingCancelBtn" class="op-btn" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <div class="op-backup-status">
+          <div class="op-backup-file">
+            <strong id="backupFileLabel">No backup file chosen</strong>
+            <span id="backupPathNote" class="op-muted-inline" hidden>(Chrome doesn’t reveal the full path)</span>
+          </div>
+          <div id="backupLastSaved" class="op-muted-inline op-backup-time">Last saved: never</div>
+        </div>
+
+        <label class="op-check">
+          <input type="checkbox" id="backupIncludeApiKey" />
+          <span>Include my YouTube API key <span class="op-muted-inline">(stored as plain text — do not share this file)</span></span>
+        </label>
+
+        <div class="op-row">
+          <button id="chooseBackupBtn" class="op-btn op-primary" type="button">Choose backup location</button>
+          <button id="connectExistingBackupBtn" class="op-btn" type="button">Connect existing file</button>
+          <button id="changeBackupBtn" class="op-btn" type="button" hidden>Change location</button>
+          <button id="restoreBackupBtn" class="op-btn" type="button">Restore from file</button>
+          <button id="stopBackupBtn" class="op-btn op-danger" type="button" hidden>Stop auto-backup</button>
+        </div>
+        <p id="backupUnsupported" class="op-hint" hidden>
+          This browser doesn’t support the File System Access API. Use Export JSON / Import JSON below instead.
+        </p>
+      </section>
+
+      <section class="op-card">
+        <h2>Your local data</h2>
+        <p class="op-hint">Study data and a bounded translation cache are stored on this device in <code>chrome.storage.local</code>. If enabled, online dictionary sources receive the selected word; MyMemory may receive a definition or word for translation, and subtitle line text is sent to Google Translate (through its unofficial endpoint), Lingva, or MyMemory for online translation. Erase all local data also clears the translation cache.</p>
+        <div class="op-row">
+          <button id="exportJson" class="op-btn">Export JSON</button>
+          <button id="exportCsv" class="op-btn">Export CSV</button>
+          <button id="exportTsv" class="op-btn">Export Anki TSV</button>
+          <label class="op-btn op-file">Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden /></label>
+          <button id="clearData" class="op-btn op-danger">Erase all local data</button>
+        </div>
+        <div class="op-row op-url-row">
+          <label class="op-inline">Companion website URL (leave empty for the bundled website)
+            <input type="text" id="websiteUrl" placeholder="Bundled (built into the extension)" />
+          </label>
+          <button id="openWebsite" class="op-btn op-primary">Open</button>
+        </div>
+        <div class="op-row">
+          <button id="pairWebsite" class="op-btn" type="button">Pair website</button>
+          <output id="pairingToken" class="op-token" hidden></output>
+        </div>
+        <p class="op-hint">In Anki, tick “Allow HTML in fields” when importing the TSV export.</p>
+      </section>
+
+      <div id="toast" class="op-toast" hidden></div>
+    </main>
+
+    <script src="../lib/language-sync.js"></script>
+    <script src="../lib/common.js"></script>
+    <script src="../lib/backup-core.js"></script>
+    <script src="../lib/backup.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
