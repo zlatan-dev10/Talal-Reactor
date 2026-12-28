@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Talal Reactor
 
 A local-first language-learning toolkit modelled on Language Reactor.
