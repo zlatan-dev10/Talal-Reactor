@@ -45,10 +45,6 @@ The image paths below match the filenames in `docs/screenshots/` in this reposit
 
 ![Talal Reactor dictionary lookup panel](docs/screenshots/Screenshot%205.png)
 
-### Additional interface view
-
-![Additional Talal Reactor interface screenshot](docs/screenshots/Screenshot%206.png)
-
 ## Features
 
 ### Browser extension
