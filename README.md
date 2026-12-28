@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Talal Reactor
 
 A local-first language-learning toolkit modelled on Language Reactor.
@@ -335,3 +336,7 @@ pages.
 The project owner should confirm that no code in these deliverables is derived
 from Language Reactor without an appropriate license. This note does not make
 that determination.
+=======
+# Talal-Reactor
+A Manifest V3 Chrome extension with a React dashboard for subtitles, dictionary lookups and language learning.
+>>>>>>> 6eefc5ad29bf9e1a9d232c94980fddadb828053b
